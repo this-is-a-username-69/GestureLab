@@ -2,8 +2,8 @@
 
 | Milestone | Scope | Status |
 |---|---|---|
-| M0 | Project initialization, architecture, docs | In progress |
-| M1 | Hand-tracking engine | Planned |
+| M0 | Project initialization, architecture, docs | Done |
+| M1 | Hand-tracking engine | In Progress |
 | M2 | Core interface (dashboard, workspace, settings, mouse fallback) | Planned |
 | M3 | Mathematics Lab: Function Explorer | Planned |
 | M4 | Physics Lab: Projectile Simulator | Planned |
@@ -18,5 +18,5 @@
 - [x] Experiment interface and registry with tests
 - [x] Dark theme and placeholder dashboard
 - [x] Module folder skeleton
-- [ ] Initial documentation (this commit)
-- [ ] Remove unused template code
+- [x] Initial documentation (this commit)
+- [x] Remove unused template code
