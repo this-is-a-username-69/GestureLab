@@ -30,3 +30,20 @@ thread on this machine; the cause is not yet known.
   demand.
 - Camera resolution defaults to 640x480; it does not change main-thread cost.
 - A worker backend may be added later behind the same `HandTracker` interface.
+
+## Smoothing
+
+Landmarks are smoothed with a One Euro filter per coordinate (`src/tracking/one-euro.ts`,
+`smoother.ts`). Defaults: minCutoff 1.0 Hz, beta 8, dCutoff 1.0 Hz.
+
+Trade-off, simulated at 20 Hz (jitter left on a still hand; lag at slow, medium
+and fast hand speeds):
+
+| minCutoff | beta | Jitter left | Lag |
+|---|---|---|---|
+| 1 | 4 | 39% | 48 / 23 / 14 ms |
+| 1 | 8 (default) | 42% | 32 / 14 / 8 ms |
+| 1.5 | 16 | 51% | 19 / 8 / 4 ms |
+
+Beta 8 was chosen by eye on the development webcam. These values should be
+re-checked on other cameras.
