@@ -1,5 +1,6 @@
+import { handKeys } from "./hand-keys";
 import { DEFAULT_ONE_EURO, OneEuroFilter, type OneEuroConfig } from "./one-euro";
-import type { Handedness, TrackedHand } from "./types";
+import type { TrackedHand } from "./types";
 
 const COORDS_PER_LANDMARK = 3;
 
@@ -14,14 +15,10 @@ export class HandSmoother {
   constructor(private readonly config: OneEuroConfig = DEFAULT_ONE_EURO) {}
 
   smooth(hands: readonly TrackedHand[], timestampMs: number): TrackedHand[] {
-    const counts = new Map<Handedness, number>();
-    for (const hand of hands) counts.set(hand.handedness, (counts.get(hand.handedness) ?? 0) + 1);
-
+    const keys = handKeys(hands);
     const seen = new Set<string>();
     const output = hands.map((hand, index) => {
-      // Left/Right identify a hand across frames when they are unambiguous.
-      const unique = hand.handedness !== "Unknown" && counts.get(hand.handedness) === 1;
-      const key = unique ? hand.handedness : `slot${index}`;
+      const key = keys[index] ?? `slot${index}`;
       seen.add(key);
 
       let filters = this.tracks.get(key);
