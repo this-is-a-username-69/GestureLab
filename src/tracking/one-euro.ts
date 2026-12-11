@@ -17,8 +17,9 @@ export interface OneEuroConfig {
   dCutoff: number;
 }
 
-// Starting values; to be tuned on real hand data.
-export const DEFAULT_ONE_EURO: OneEuroConfig = { minCutoff: 1.0, beta: 4, dCutoff: 1.0 };
+// beta 8 chosen by eye on the development webcam: about 30% less lag than
+// beta 4 for a small increase in residual jitter. Revisit with more cameras.
+export const DEFAULT_ONE_EURO: OneEuroConfig = { minCutoff: 1.0, beta: 8, dCutoff: 1.0 };
 
 function smoothingFactor(cutoffHz: number, dtSeconds: number): number {
   const tau = 1 / (2 * Math.PI * cutoffHz);
