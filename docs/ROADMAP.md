@@ -3,8 +3,8 @@
 | Milestone | Scope | Status |
 |---|---|---|
 | M0 | Project initialization, architecture, docs | Done |
-| M1 | Hand-tracking engine | In Progress |
-| M2 | Core interface (dashboard, workspace, settings, mouse fallback) | Planned |
+| M1 | Hand-tracking engine | Done |
+| M2 | Core interface (dashboard, workspace, settings, mouse fallback) | In Progress |
 | M3 | Mathematics Lab: Function Explorer | Planned |
 | M4 | Physics Lab: Projectile Simulator | Planned |
 | M5 | Music Lab: Wave Synthesizer | Planned |
