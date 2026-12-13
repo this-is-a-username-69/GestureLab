@@ -1,21 +1,32 @@
-import type { Experiment, Subject } from "./experiment";
+import type { Experiment, ExperimentInfo, Subject } from "./experiment";
 
+export type ExperimentFactory = () => Experiment;
+
+/** Experiments are created on demand, so every visit starts from a fresh state. */
 export class ExperimentRegistry {
-  private readonly experiments = new Map<string, Experiment>();
+  private readonly entries = new Map<string, { info: ExperimentInfo; create: ExperimentFactory }>();
 
-  register(experiment: Experiment): void {
-    if (this.experiments.has(experiment.id)) {
-      throw new Error(`Experiment already registered: ${experiment.id}`);
+  register(info: ExperimentInfo, create: ExperimentFactory): void {
+    if (this.entries.has(info.id)) throw new Error(`Experiment already registered: ${info.id}`);
+    this.entries.set(info.id, { info, create });
+  }
+
+  getInfo(id: string): ExperimentInfo | undefined {
+    return this.entries.get(id)?.info;
+  }
+
+  list(subject?: Subject): ExperimentInfo[] {
+    const all = [...this.entries.values()].map((e) => e.info);
+    return subject ? all.filter((i) => i.subject === subject) : all;
+  }
+
+  create(id: string): Experiment | undefined {
+    const entry = this.entries.get(id);
+    if (!entry) return undefined;
+    const experiment = entry.create();
+    if (experiment.id !== id) {
+      throw new Error(`Experiment factory for "${id}" created "${experiment.id}"`);
     }
-    this.experiments.set(experiment.id, experiment);
-  }
-
-  get(id: string): Experiment | undefined {
-    return this.experiments.get(id);
-  }
-
-  list(subject?: Subject): Experiment[] {
-    const all = [...this.experiments.values()];
-    return subject ? all.filter((e) => e.subject === subject) : all;
+    return experiment;
   }
 }
