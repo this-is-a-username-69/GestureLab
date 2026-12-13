@@ -47,3 +47,15 @@ and fast hand speeds):
 
 Beta 8 was chosen by eye on the development webcam. These values should be
 re-checked on other cameras.
+
+## Gestures
+
+Pose classification and thresholds: `src/tracking/gestures.ts`. Distances are
+normalized by hand size (wrist to middle-finger base).
+
+First real-hand test findings:
+- Pinch start 0.25 fired while the hand was still C-shaped. Now 0.15 (release
+  0.30); to be confirmed on the same hand.
+- A thumb-index midpoint cursor jumped toward the thumb when a pinch began,
+  because the index tip stays put while the thumb closes. The default anchor is
+  now the index tip; `cursorAnchor: "pinch-midpoint"` remains an option.

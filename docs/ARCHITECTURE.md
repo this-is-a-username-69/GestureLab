@@ -15,12 +15,25 @@ planned.
 | Labs | `src/labs/*` | Independent experiment modules |
 | UI | `src/ui` | Design system and layout components |
 
-## Data flow (planned)
+## Data flow
 
 ```
-Webcam -> Tracking -> Gestures ---+
-Mouse / keyboard -----------------+--> InteractionManager --> Experiment
+Webcam -> CameraManager -> HandTracker (MediaPipe, paced) -> HandSmoother
+       -> GestureRecognizer -> HandInteractionAdapter --+
+Mouse  -> attachMouse ---------------------------------+--> InteractionManager -> Experiment
 ```
+
+Experiments subscribe to `InteractionManager` and receive pointer events
+(enter, move, down, up, cancel, leave) in 0..1 view coordinates. They never see
+MediaPipe, gestures or the camera.
+
+| Hand gesture | Pointer event |
+|---|---|
+| Pointing | enter, move |
+| Pinch starts / ends | down / up (released) |
+| Fist during a grab | cancel, then leave (idle) |
+| Open palm | up if grabbing, then leave (paused) |
+| Hand lost for more than 200 ms | up (lost) if grabbing, then leave (lost) |
 
 ## Key rules
 
