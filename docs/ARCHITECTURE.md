@@ -52,3 +52,14 @@ MediaPipe, gestures or the camera.
   structured queries are needed (around M6).
 - The registry holds instances for now. It may change to factories in M2 so
   each visit starts from a fresh state.
+
+## App shell
+
+`src/app/app.ts` maps the location hash (`src/core/router.ts`) to a view:
+dashboard, lab page, settings, or experiment workspace. Experiments are
+registered as factories in `src/app/experiments.ts`, so every visit starts fresh.
+
+`ExperimentHost` (`src/app/host.ts`) runs an experiment: it sizes the canvas for
+the display, calls `update()` with a fixed 1/60 s step (`FixedStepper`), and
+calls `render()` once per display frame. Input reaches experiments only through
+`InteractionManager` (mouse, keyboard and hand adapters).

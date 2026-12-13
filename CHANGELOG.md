@@ -10,6 +10,9 @@
 - Hand tracking pipeline: camera manager, MediaPipe tracker (GPU with CPU fallback), detection pacer, One Euro smoothing, gesture recognizer.
 - Interaction layer: coordinate mapper, InteractionManager, mouse and hand adapters.
 - Tracking service, persistent settings, and camera/tracking status with settings on the dashboard.
+- App shell: hash router, dashboard, lab pages, settings page, experiment workspace with collapsible panels.
+- Experiment host with fixed-step simulation, display-scaled canvas, and keyboard, mouse and hand input.
+- Interaction Playground tool for practising gestures.
 
 ### Changed
 - Library crate built as `rlib` only to avoid the Windows DLL export limit.

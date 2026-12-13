@@ -4,8 +4,8 @@
 |---|---|---|
 | M0 | Project initialization, architecture, docs | Done |
 | M1 | Hand-tracking engine | Done |
-| M2 | Core interface (dashboard, workspace, settings, mouse fallback) | In Progress |
-| M3 | Mathematics Lab: Function Explorer | Planned |
+| M2 | Core interface (dashboard, workspace, settings, mouse fallback) | Done |
+| M3 | Mathematics Lab: Function Explorer | In Progress |
 | M4 | Physics Lab: Projectile Simulator | Planned |
 | M5 | Music Lab: Wave Synthesizer | Planned |
 | M6 | Learning system (theory, presets, history) | Planned |
