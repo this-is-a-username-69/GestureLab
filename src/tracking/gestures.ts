@@ -4,6 +4,8 @@ import type { Handedness, TrackedHand } from "./types";
 
 export type Pose = "none" | "pointing" | "pinch" | "open-palm" | "fist";
 
+export type CursorAnchor = "index-tip" | "pinch-midpoint";
+
 export interface GestureConfig {
   /** Image width / height; needed to measure distances correctly. */
   aspectRatio: number;
@@ -11,7 +13,10 @@ export interface GestureConfig {
   pinchStart: number;
   /** ...and ends only when it rises above this (hysteresis, must be larger). */
   pinchRelease: number;
-  /** A finger counts as extended above this tip/pip ratio. */
+  /** "index-tip": cursor stays on the index tip. "pinch-midpoint": cursor moves
+   *  to the middle between the fingertips while pinching. */
+  cursorAnchor: CursorAnchor;
+
   extendedRatio: number;
   /** A finger counts as curled below this ratio (used for pointing). */
   curledRatio: number;
@@ -28,8 +33,9 @@ export interface GestureConfig {
 // still need tuning on real hands and other cameras.
 export const DEFAULT_GESTURE_CONFIG: GestureConfig = {
   aspectRatio: 4 / 3,
-  pinchStart: 0.25,
-  pinchRelease: 0.4,
+  pinchStart: 0.15,
+  pinchRelease: 0.3,
+  cursorAnchor: "index-tip",
   extendedRatio: 1.15,
   curledRatio: 1.0,
   fistRatio: 0.85,
@@ -72,9 +78,7 @@ export interface HandGesture {
   pose: Pose;
   pinchActive: boolean;
   pinchRatio: number | null;
-  /** Normalized image coordinates. The midpoint of thumb and index tips while
-   *  pinching (it barely moves as the fingers close; the index tip would), the
-   *  index tip otherwise. Null for a degenerate hand. */
+  /** Normalized image coordinates of the cursor anchor. Null for a degenerate hand. */
   cursor: Point | null;
 }
 
@@ -155,7 +159,7 @@ export class GestureRecognizer {
       if (m) {
         track.pinchActive = nextPinchActive(track.pinchActive, m.pinchRatio, c);
         raw = classifyPose(m, track.pinchActive, c);
-        cursor = track.pinchActive ? m.pinchMidpoint : m.indexTip;
+        cursor = c.cursorAnchor === "pinch-midpoint" && track.pinchActive ? m.pinchMidpoint : m.indexTip;
       } else {
         track.pinchActive = false;
       }

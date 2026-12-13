@@ -11,6 +11,12 @@ import {
 import { measureHand } from "./measure";
 import { makeHand, type HandSpec } from "./test-hands";
 
+// Pinch ratios derived from the configured thresholds, so retuning the defaults
+// does not break these tests.
+const { pinchStart, pinchRelease } = DEFAULT_GESTURE_CONFIG;
+const TOUCHING = pinchStart / 2; // clearly pinched
+const BETWEEN = (pinchStart + pinchRelease) / 2; // inside the hysteresis band
+
 const POINTING: HandSpec = { index: "extended", middle: "curled", ring: "curled", pinky: "curled" };
 const FIST: HandSpec = { index: "curled", middle: "curled", ring: "curled", pinky: "curled" };
 const OPEN: HandSpec = {};
@@ -28,19 +34,25 @@ describe("classification", () => {
     expect(poseOf({ ...POINTING, pinchRatio: 1 })).toBe("pointing");
     expect(poseOf(OPEN)).toBe("open-palm");
     expect(poseOf({ ...FIST, pinchRatio: 1 })).toBe("fist");
-    expect(poseOf({ ...POINTING, index: "bent", pinchRatio: 0.15 })).toBe("pinch");
+    expect(poseOf({ ...POINTING, index: "bent", pinchRatio: TOUCHING })).toBe("pinch");
   });
 
   it("recognizes a pinch made with all fingers extended", () => {
-    expect(poseOf({ pinchRatio: 0.15 })).toBe("pinch");
+    expect(poseOf({ pinchRatio: TOUCHING })).toBe("pinch");
+  });
+
+  it("does not pinch at a wide C-shaped gap (regression from the first real-hand test)", () => {
+    // A ratio of 0.25 triggered a grab while the hand was still C-shaped.
+    expect(poseOf({ ...POINTING, index: "bent", pinchRatio: 0.25 })).not.toBe("pinch");
+    expect(poseOf({ pinchRatio: 0.25 })).toBe("open-palm");
   });
 
   it("prefers pinch over pointing when the thumb touches the index tip", () => {
-    expect(poseOf({ ...POINTING, pinchRatio: 0.1 })).toBe("pinch");
+    expect(poseOf({ ...POINTING, pinchRatio: TOUCHING })).toBe("pinch");
   });
 
   it("treats a tight fist as a fist even if the thumb is near the index tip", () => {
-    expect(poseOf({ ...FIST, pinchRatio: 0.2 })).toBe("fist");
+    expect(poseOf({ ...FIST, pinchRatio: pinchStart * 0.8 })).toBe("fist");
   });
 
   it("returns none for unclassified shapes", () => {
@@ -59,15 +71,15 @@ describe("classification", () => {
   it("classifyPose and nextPinchActive work on measurements directly", () => {
     const m = measureHand(makeHand({ ...POINTING, pinchRatio: 1 }), 4 / 3);
     expect(m && classifyPose(m, false, DEFAULT_GESTURE_CONFIG)).toBe("pointing");
-    expect(nextPinchActive(false, 0.3, DEFAULT_GESTURE_CONFIG)).toBe(false);
-    expect(nextPinchActive(true, 0.3, DEFAULT_GESTURE_CONFIG)).toBe(true);
+    expect(nextPinchActive(false, BETWEEN, DEFAULT_GESTURE_CONFIG)).toBe(false);
+    expect(nextPinchActive(true, BETWEEN, DEFAULT_GESTURE_CONFIG)).toBe(true);
   });
 });
 
 describe("pinch hysteresis", () => {
   it("starts below pinchStart and releases only above pinchRelease", () => {
     const recognizer = instant();
-    const ratios = [0.5, 0.3, 0.2, 0.3, 0.39, 0.45];
+    const ratios = [1, BETWEEN, TOUCHING, BETWEEN, pinchRelease * 0.97, pinchRelease * 1.1];
     const poses = ratios.map(
       (pinchRatio, i) => recognizer.update([makeHand({ ...POINTING, pinchRatio })], i * STEP).hands[0]?.pose,
     );
@@ -76,9 +88,9 @@ describe("pinch hysteresis", () => {
 
   it("does not flicker when the ratio jitters between the thresholds", () => {
     const recognizer = instant();
-    recognizer.update([makeHand({ ...POINTING, pinchRatio: 0.2 })], 0);
+    recognizer.update([makeHand({ ...POINTING, pinchRatio: TOUCHING })], 0);
     const poses: Array<Pose | undefined> = [];
-    [0.3, 0.35, 0.28, 0.38, 0.3].forEach((pinchRatio, i) => {
+    [BETWEEN, pinchRelease * 0.95, pinchStart * 1.2, pinchRelease * 0.9, BETWEEN].forEach((pinchRatio, i) => {
       poses.push(recognizer.update([makeHand({ ...POINTING, pinchRatio })], (i + 1) * STEP).hands[0]?.pose);
     });
     expect(new Set(poses)).toEqual(new Set(["pinch"]));
@@ -136,7 +148,7 @@ describe("debounce", () => {
 });
 
 describe("hand loss", () => {
-  const pinch = { ...POINTING, index: "bent" as const, pinchRatio: 0.15 };
+  const pinch = { ...POINTING, index: "bent" as const, pinchRatio: TOUCHING };
   const stable = (r: GestureRecognizer): GestureFrame[] =>
     collect(r, [
       [0, [pinch]],
@@ -191,7 +203,7 @@ describe("hand loss", () => {
 
 describe("two hands", () => {
   it("tracks each hand's pose independently", () => {
-    const left = { ...POINTING, index: "bent" as const, pinchRatio: 0.15, handedness: "Left" as const };
+    const left = { ...POINTING, index: "bent" as const, pinchRatio: TOUCHING, handedness: "Left" as const };
     const right = { ...OPEN, handedness: "Right" as const };
     const frames = collect(new GestureRecognizer(), [
       [0, [left, right]],
@@ -208,17 +220,34 @@ describe("two hands", () => {
 });
 
 describe("cursor anchor", () => {
+  const pinching = makeHand({ ...POINTING, index: "bent", pinchRatio: TOUCHING });
+  const thumb = pinching.landmarks[4];
+  const tip = pinching.landmarks[8];
+
   it("uses the index tip when not pinching", () => {
     const hand = makeHand({ ...POINTING, pinchRatio: 1 });
     const frame = instant().update([hand], 0);
     expect(frame.hands[0]?.cursor).toEqual({ x: hand.landmarks[8]?.x, y: hand.landmarks[8]?.y });
   });
 
-  it("uses the thumb-index midpoint while pinching", () => {
-    const hand = makeHand({ ...POINTING, index: "bent", pinchRatio: 0.15 });
-    const thumb = hand.landmarks[4];
-    const tip = hand.landmarks[8];
-    const frame = instant().update([hand], 0);
+  it("stays on the index tip while pinching by default", () => {
+    const frame = instant().update([pinching], 0);
+    expect(frame.hands[0]?.pose).toBe("pinch");
+    expect(frame.hands[0]?.cursor).toEqual({ x: tip?.x, y: tip?.y });
+  });
+
+  it("does not jump when a pinch begins", () => {
+    const recognizer = instant();
+    const before = recognizer.update([makeHand({ ...POINTING, index: "bent", pinchRatio: BETWEEN })], 0);
+    const after = recognizer.update([pinching], 50);
+    expect(before.hands[0]?.pose).not.toBe("pinch");
+    expect(after.hands[0]?.pose).toBe("pinch");
+    expect(after.hands[0]?.cursor).toEqual(before.hands[0]?.cursor);
+  });
+
+  it("can anchor to the thumb-index midpoint while pinching", () => {
+    const recognizer = new GestureRecognizer({ holdMs: 0, cursorAnchor: "pinch-midpoint" });
+    const frame = recognizer.update([pinching], 0);
     expect(frame.hands[0]?.cursor?.x).toBeCloseTo(((thumb?.x ?? 0) + (tip?.x ?? 0)) / 2, 12);
     expect(frame.hands[0]?.cursor?.y).toBeCloseTo(tip?.y ?? 0, 12);
   });
