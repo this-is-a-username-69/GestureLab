@@ -213,7 +213,29 @@ export class GestureRecognizer {
 
     return { timestamp: t, hands: states, events };
   }
-
+  /** Drops every hand at once (tracking stopped). Emits a "lost" event for each
+   *  hand that has an active pose, so grabs are released. */
+  releaseAll(timestampMs: number): GestureFrame {
+    const t = Math.max(timestampMs, this.lastTime);
+    this.lastTime = t;
+    const events: GestureEvent[] = [];
+    for (const [key, track] of this.tracks) {
+      if (track.pose === "none") continue;
+      events.push({
+        type: "pose-change",
+        key,
+        handedness: track.handedness,
+        from: track.pose,
+        to: "none",
+        reason: "lost",
+        cursor: track.lastCursor,
+        timestamp: t,
+      });
+    }
+    this.tracks.clear();
+    return { timestamp: t, hands: [], events };
+  }
+  
   reset(): void {
     this.tracks.clear();
     this.lastTime = -Infinity;

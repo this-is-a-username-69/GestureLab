@@ -253,6 +253,29 @@ describe("cursor anchor", () => {
   });
 });
 
+describe("releaseAll", () => {
+  it("emits a lost event for each hand with an active pose and forgets them", () => {
+    const recognizer = new GestureRecognizer();
+    const pinch = { ...POINTING, index: "bent" as const, pinchRatio: TOUCHING };
+    collect(recognizer, [
+      [0, [pinch]],
+      [50, [pinch]],
+      [100, [pinch]],
+    ]);
+    const frame = recognizer.releaseAll(120);
+    expect(frame.hands).toEqual([]);
+    expect(frame.events).toHaveLength(1);
+    expect(frame.events[0]).toMatchObject({ from: "pinch", to: "none", reason: "lost", timestamp: 120 });
+    expect(recognizer.releaseAll(130).events).toEqual([]);
+  });
+
+  it("emits nothing for hands without a pose", () => {
+    const recognizer = new GestureRecognizer();
+    recognizer.update([makeHand(OPEN)], 0);
+    expect(recognizer.releaseAll(10).events).toEqual([]);
+  });
+});
+
 describe("misc", () => {
   it("never reports a timestamp earlier than a previous one", () => {
     const recognizer = new GestureRecognizer();
