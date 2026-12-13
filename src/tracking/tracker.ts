@@ -13,6 +13,8 @@ export interface HandTracker {
    *  when the video has no new frame. Blocks the calling thread (~30 ms). */
   detect(video: HTMLVideoElement, now: number): TrackingFrame | null;
   setNumHands(count: number): Promise<void>;
+  /** Swap Left/Right labels (some cameras report them mirrored). */
+  setSwapHandedness(swap: boolean): void;
   dispose(): void;
 }
 
@@ -39,7 +41,7 @@ class MediaPipeHandTracker implements HandTracker {
     private readonly landmarker: HandLandmarker,
     readonly delegate: TrackerDelegate,
     readonly fellBackToCpu: boolean,
-    private readonly swapHandedness: boolean,
+    private swapHandedness: boolean,
   ) {}
 
   detect(video: HTMLVideoElement, now: number): TrackingFrame | null {
@@ -63,6 +65,10 @@ class MediaPipeHandTracker implements HandTracker {
 
   async setNumHands(count: number): Promise<void> {
     await this.landmarker.setOptions({ numHands: count });
+  }
+  
+  setSwapHandedness(swap: boolean): void {
+    this.swapHandedness = swap;
   }
 
   dispose(): void {
