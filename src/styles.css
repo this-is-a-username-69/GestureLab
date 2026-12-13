@@ -62,3 +62,32 @@ main { padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
 .first { margin: 0; font-size: 0.8rem; color: var(--accent); }
 .card-disabled { opacity: 0.5; }
 .card-disabled .first { color: var(--muted); }
+
+.tracking-bar { margin-bottom: 1.5rem; }
+.tracking-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.pill[data-tone="ok"] .dot { background: #4ade80; }
+.pill[data-tone="busy"] .dot { background: #fbbf24; }
+.pill[data-tone="warn"] .dot { background: #fb923c; }
+.pill[data-tone="error"] .dot { background: #f87171; }
+button.primary {
+  background: var(--accent);
+  color: #0b1015;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.primary:disabled { opacity: 0.6; cursor: default; }
+.tracking-message { margin: 0.75rem 0 0; font-size: 0.85rem; color: #fbbf24; }
+.settings { margin-top: 0.75rem; font-size: 0.9rem; }
+.settings summary { cursor: pointer; color: var(--muted); }
+.setting { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.5rem; }
+.setting select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+}

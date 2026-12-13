@@ -1,6 +1,13 @@
-// @ts-expect-error CSS imports are handled by the bundler.
 import "./styles.css";
+import { SettingsStore } from "./core/settings";
 import type { Subject } from "./core/experiment";
+import { HandInteractionAdapter } from "./interaction/hand-adapter";
+import { InteractionManager } from "./interaction/manager";
+import { CoordinateMapper } from "./interaction/mapper";
+import { CameraManager } from "./tracking/camera";
+import { TrackingService } from "./tracking/service";
+import { createMediaPipeTracker } from "./tracking/tracker";
+import { createTrackingPanel } from "./ui/tracking-panel";
 
 interface LabCard {
   subject: Subject;
@@ -52,12 +59,6 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-function statusPill(label: string, value: string): HTMLElement {
-  const pill = el("div", "pill");
-  pill.append(el("span", "dot"), el("span", "pill-label", `${label}: `), el("span", "pill-value", value));
-  return pill;
-}
-
 function labCard(lab: LabCard): HTMLElement {
   const card = el("article", lab.available ? "card" : "card card-disabled");
   card.dataset["subject"] = lab.subject;
@@ -69,15 +70,60 @@ function labCard(lab: LabCard): HTMLElement {
   return card;
 }
 
+function safeLocalStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function createServices() {
+  const settings = new SettingsStore(safeLocalStorage());
+  const initial = settings.get();
+
+  const manager = new InteractionManager();
+  const mapper = new CoordinateMapper({ mirror: initial.mirror });
+  const adapter = new HandInteractionAdapter(manager, mapper);
+
+  // The camera needs a video element; keep it in the page but out of sight.
+  const video = el("video");
+  video.muted = true;
+  video.playsInline = true;
+  video.setAttribute("aria-hidden", "true");
+  video.style.cssText = "position:fixed;left:-9999px;top:0;width:160px;height:120px;";
+  document.body.append(video);
+
+  const camera = new CameraManager(video, navigator.mediaDevices);
+  const tracking = new TrackingService({
+    camera,
+    video,
+    createTracker: createMediaPipeTracker,
+    onFrame: (frame) => adapter.handle(frame),
+    tier: initial.tier,
+    swapHandedness: initial.swapHandedness,
+  });
+
+  settings.subscribe((s) => {
+    mapper.setConfig({ mirror: s.mirror });
+    tracking.setTier(s.tier);
+    tracking.setSwapHandedness(s.swapHandedness);
+  });
+
+  if (initial.trackingEnabled) void tracking.start();
+  return { settings, tracking, manager };
+}
+
 function render(root: HTMLElement): void {
+  const { settings, tracking } = createServices();
+
   const header = el("header", "topbar");
   const brand = el("div", "brand");
   brand.append(el("h1", undefined, "GestureLab"), el("p", "tagline", "Explore. Experiment. Understand."));
-  const status = el("div", "status");
-  status.append(statusPill("Camera", "not started"), statusPill("Hand tracking", "off"));
-  header.append(brand, status);
+  header.append(brand);
 
   const main = el("main");
+  main.append(createTrackingPanel(tracking, settings));
   main.append(el("h2", "section-title", "Laboratories"));
   const grid = el("section", "grid");
   grid.append(...LABS.map(labCard));
