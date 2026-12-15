@@ -7,6 +7,7 @@ import type {
   TheoryContent,
 } from "../../core/experiment";
 import type { InteractionEvent } from "../../interaction/manager";
+import { drawPointers } from "../../rendering/pointers";
 import { DiscBoard } from "./disc-board";
 
 export const PLAYGROUND_INFO: ExperimentInfo = {
@@ -77,13 +78,7 @@ class Playground implements Experiment {
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    ctx.lineWidth = 3;
-    for (const p of context.interaction.getPointers()) {
-      ctx.beginPath();
-      ctx.arc(p.x * this.width, p.y * this.height, p.down ? 8 : 12, 0, Math.PI * 2);
-      ctx.strokeStyle = p.id.startsWith("hand") ? (p.down ? "#4ade80" : "#fbbf24") : "#ffffff";
-      ctx.stroke();
-    }
+    drawPointers(ctx, context.interaction.getPointers(), this.width, this.height);
   }
 
   getParameter(id: string): number {
