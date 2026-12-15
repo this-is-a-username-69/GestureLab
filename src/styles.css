@@ -154,3 +154,5 @@ a.card:hover, a.card:focus-visible { border-color: var(--accent); }
 .readouts { margin: 0; font-size: 0.85rem; }
 .readouts dt { color: var(--muted); margin-top: 0.4rem; }
 .readouts dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.equations { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0.25rem 0 0.75rem; font-size: 1.05rem; }

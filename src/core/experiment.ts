@@ -52,5 +52,7 @@ export interface Experiment extends ExperimentInfo {
   getParameter?(id: string): number;
   setParameter?(id: string, value: number): void;
   readouts?(): Readout[];
+  /** Current equations as LaTeX, shown with the theory; may change every frame. */
+  equations?(): string[];
   theory?: TheoryContent;
 }

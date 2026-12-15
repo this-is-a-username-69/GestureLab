@@ -5,6 +5,7 @@ import type { Services } from "../app/services";
 import { attachKeyboard } from "../interaction/keyboard-adapter";
 import { attachMouse } from "../interaction/mouse-adapter";
 import { el, link, type View } from "./dom";
+import { createEquationRenderer } from "./equations";
 import { createTrackingStatus } from "./tracking-panel";
 
 function decimals(step: number): number {
@@ -85,6 +86,10 @@ export function createWorkspace(experiment: Experiment, services: Services): Vie
 
   const bottom = el("section", "ws-bottom");
   bottom.append(el("h2", undefined, "Theory and instructions"));
+  const equationsBox = el("div", "equations");
+  equationsBox.hidden = true;
+  const equations = createEquationRenderer(equationsBox);
+  bottom.append(equationsBox);
   if (experiment.theory) {
     bottom.append(el("p", undefined, experiment.theory.summary));
     const list = el("ul");
@@ -120,6 +125,7 @@ export function createWorkspace(experiment: Experiment, services: Services): Vie
   });
 
   const refreshReadouts = (): void => {
+    equations.update(experiment.equations?.() ?? []);
     const items = experiment.readouts?.() ?? [];
     readoutBox.replaceChildren(
       ...items.flatMap((item) => [el("dt", undefined, item.label), el("dd", undefined, item.value)]),
@@ -132,8 +138,7 @@ export function createWorkspace(experiment: Experiment, services: Services): Vie
     afterMount: () => {
       host.start();
       refreshReadouts();
-      readoutTimer = window.setInterval(refreshReadouts, 250);
-      canvas.focus();
+      readoutTimer = window.setInterval(refreshReadouts, 150);
     },
     dispose: () => {
       if (readoutTimer !== null) window.clearInterval(readoutTimer);
