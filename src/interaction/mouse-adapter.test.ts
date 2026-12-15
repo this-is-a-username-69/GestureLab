@@ -104,6 +104,24 @@ describe("attachMouse", () => {
     expect(manager.getPointers()).toHaveLength(0);
   });
 
+  it("turns the wheel into zoom events at the pointer and stops page scrolling", () => {
+    const { events, fire } = setup();
+    let prevented = false;
+    fire("wheel", { clientX: 200, clientY: 100, deltaY: -100, deltaMode: 0, preventDefault: () => (prevented = true) } as never);
+    expect(types(events)).toEqual(["enter", "wheel"]);
+    expect(events[1]).toMatchObject({ type: "wheel", delta: -1 });
+    expect(events[1]?.pointer).toMatchObject({ x: 0.5, y: 0.5 });
+    expect(prevented).toBe(true);
+  });
+
+  it("normalizes wheel units", () => {
+    const { events, fire } = setup();
+    fire("wheel", { deltaY: 3, deltaMode: 1, preventDefault: () => {} } as never);
+    fire("wheel", { deltaY: 2, deltaMode: 2, preventDefault: () => {} } as never);
+    const deltas = events.filter((e) => e.type === "wheel").map((e) => (e as { delta: number }).delta);
+    expect(deltas).toEqual([1, 2]);
+  });
+
   it("detaches all listeners", () => {
     const { detach, handlers } = setup();
     expect(handlers.size).toBeGreaterThan(0);

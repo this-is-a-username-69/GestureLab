@@ -9,7 +9,7 @@ const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 /**
  * Keyboard fallback for pointer input on a focusable element:
  *   arrow keys move the pointer (Shift: larger steps), Space or Enter grab and
- *   release, Escape cancels a grab. Losing focus removes the pointer.
+ *   release, Escape cancels a grab, + and - zoom. Losing focus removes the pointer.
  * Returns a function that removes the listeners.
  */
 export function attachKeyboard(manager: InteractionManager, target: HTMLElement): () => void {
@@ -49,6 +49,18 @@ export function attachKeyboard(manager: InteractionManager, target: HTMLElement)
         manager.cancel(ID);
         return;
       default:
+        return;
+      case "+":
+      case "=":
+        e.preventDefault();
+        ensure();
+        manager.wheel(ID, -1); // zoom in
+        return;
+      case "-":
+      case "_":
+        e.preventDefault();
+        ensure();
+        manager.wheel(ID, 1); // zoom out
         return;
     }
     e.preventDefault();

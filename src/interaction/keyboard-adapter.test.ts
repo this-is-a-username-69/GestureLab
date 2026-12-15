@@ -76,6 +76,15 @@ describe("attachKeyboard", () => {
     expect(manager.getPointer("keyboard")?.x).toBeCloseTo(0.52, 12);
   });
 
+  it("+ and - zoom at the keyboard pointer", () => {
+    const { events, press } = setup();
+    press("keydown", "+");
+    press("keydown", "-");
+    press("keydown", "=");
+    const wheels = events.filter((e) => e.type === "wheel").map((e) => (e as { delta: number }).delta);
+    expect(wheels).toEqual([-1, 1, -1]);
+  });
+
   it("losing focus releases a grab and removes the pointer", () => {
     const { events, manager, press, blur } = setup();
     press("keydown", " ");

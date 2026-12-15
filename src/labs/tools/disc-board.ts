@@ -71,6 +71,7 @@ export class DiscBoard {
         this.grabs.delete(p.id);
         break;
       case "enter":
+      case "wheel":
         break;
     }
   }

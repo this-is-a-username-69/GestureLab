@@ -112,6 +112,25 @@ describe("InteractionManager lifecycle", () => {
   });
 });
 
+describe("InteractionManager wheel", () => {
+  it("emits wheel events for an active pointer", () => {
+    const { manager, events } = setup();
+    manager.enter("p", "mouse", 0.3, 0.4);
+    manager.wheel("p", -1);
+    expect(events[1]).toMatchObject({ type: "wheel", delta: -1 });
+    expect(events[1]?.pointer).toMatchObject({ x: 0.3, y: 0.4 });
+  });
+
+  it("ignores wheel events for unknown pointers, zero and non-finite deltas", () => {
+    const { manager, events } = setup();
+    manager.wheel("ghost", 1);
+    manager.enter("p", "mouse", 0, 0);
+    manager.wheel("p", 0);
+    manager.wheel("p", Number.NaN);
+    expect(types(events)).toEqual(["enter"]);
+  });
+});
+
 describe("InteractionManager listeners", () => {
   it("supports unsubscribe, including during dispatch", () => {
     const manager = new InteractionManager();

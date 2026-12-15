@@ -19,6 +19,9 @@ export type InteractionEvent =
   | { type: "down"; pointer: PointerState; timestamp: number }
   | { type: "up"; pointer: PointerState; reason: UpReason; timestamp: number }
   | { type: "cancel"; pointer: PointerState; timestamp: number }
+    /** Scroll or zoom request. delta is in wheel notches: positive scrolls down
+   *  (zooms out), negative scrolls up (zooms in). */
+  | { type: "wheel"; pointer: PointerState; delta: number; timestamp: number }
   | { type: "leave"; pointer: PointerState; reason: LeaveReason; timestamp: number };
 
 export type InteractionListener = (event: InteractionEvent) => void;
@@ -94,6 +97,12 @@ export class InteractionManager {
     if (!pointer || !pointer.down) return;
     pointer.down = false;
     this.emit({ type: "cancel", pointer: { ...pointer }, timestamp: this.now() });
+  }
+  
+  wheel(id: string, delta: number): void {
+    const pointer = this.pointers.get(id);
+    if (!pointer || !Number.isFinite(delta) || delta === 0) return;
+    this.emit({ type: "wheel", pointer: { ...pointer }, delta, timestamp: this.now() });
   }
 
   leave(id: string, reason: LeaveReason): void {
