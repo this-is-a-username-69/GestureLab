@@ -16,3 +16,5 @@
 
 ### Changed
 - Library crate built as `rlib` only to avoid the Windows DLL export limit.
+- Function Explorer: pan and zoom (drag, wheel, keyboard, on-canvas buttons, two-pointer pinch), larger handles with grab halos.
+- Interaction layer: wheel events from the mouse and the + / - keys.
