@@ -13,9 +13,9 @@ import { drawPointers } from "../../rendering/pointers";
 import { LIMITS, QuadraticEditor, type HandleId } from "./editor";
 import { discriminantLatex, formatNumber, standardFormLatex, vertexFormLatex } from "./format";
 import { discriminant, evaluate, roots, vertex } from "./quadratic";
-import { GraphView, PanController } from "./graph-view";
-import { niceTicks } from "./ticks";
-import type { Viewport } from "./viewport";
+import { GraphView, PanController } from "../../rendering/graph/graph-view";
+import { drawGrid } from "../../rendering/graph/grid";
+import type { Viewport } from "../../rendering/graph/viewport";
 
 export const FUNCTION_EXPLORER_INFO: ExperimentInfo = {
   id: "function-explorer",
@@ -204,7 +204,7 @@ class FunctionExplorer implements Experiment {
     const { ctx } = context;
     const pointers = context.interaction.getPointers();
 
-    this.drawGrid(ctx, view);
+    drawGrid(ctx, view);
     this.drawCurve(ctx, view);
     this.drawMarkers(ctx, view);
 
@@ -230,54 +230,6 @@ class FunctionExplorer implements Experiment {
     this.context = null;
     this.heldZoom.clear();
     this.pressedButtons.clear();
-  }
-
-  private drawGrid(ctx: CanvasRenderingContext2D, view: Viewport): void {
-    const { xMin, xMax, yMin, yMax } = view.bounds;
-    const xTicks = niceTicks(xMin, xMax, 10);
-    const yTicks = niceTicks(yMin, yMax, 6);
-    const origin = view.worldToPixel(0, 0);
-
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = COLORS.grid;
-    ctx.beginPath();
-    for (const x of xTicks) {
-      const { px } = view.worldToPixel(x, 0);
-      ctx.moveTo(px, 0);
-      ctx.lineTo(px, view.height);
-    }
-    for (const y of yTicks) {
-      const { py } = view.worldToPixel(0, y);
-      ctx.moveTo(0, py);
-      ctx.lineTo(view.width, py);
-    }
-    ctx.stroke();
-
-    ctx.strokeStyle = COLORS.axis;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(0, origin.py);
-    ctx.lineTo(view.width, origin.py);
-    ctx.moveTo(origin.px, 0);
-    ctx.lineTo(origin.px, view.height);
-    ctx.stroke();
-
-    ctx.fillStyle = COLORS.label;
-    ctx.font = "11px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    const labelY = Math.min(Math.max(origin.py + 4, 2), view.height - 14);
-    for (const x of xTicks) {
-      if (x === 0) continue;
-      ctx.fillText(formatNumber(x), view.worldToPixel(x, 0).px, labelY);
-    }
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    const labelX = Math.min(Math.max(origin.px - 4, 24), view.width - 4);
-    for (const y of yTicks) {
-      if (y === 0) continue;
-      ctx.fillText(formatNumber(y), labelX, view.worldToPixel(0, y).py);
-    }
   }
 
   private drawCurve(ctx: CanvasRenderingContext2D, view: Viewport): void {

@@ -10,6 +10,8 @@ export const COLORS = {
   handleActive: "#fde68a",
   root: "#4ade80",
   intercept: "#f472b6",
+  projectile: "#fb923c",
+  ground: "#161a20",
   pointerMouse: "#ffffff",
   pointerHand: "#fbbf24",
   pointerHandDown: "#4ade80",

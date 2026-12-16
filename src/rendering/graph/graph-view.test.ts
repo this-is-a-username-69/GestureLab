@@ -91,6 +91,55 @@ describe("GraphView", () => {
   });
 });
 
+describe("GraphView options, set and approach", () => {
+  it("uses a custom default view for reset and zoom", () => {
+    const g = new GraphView({ defaultView: { centerX: 50, centerY: 20, halfWidthUnits: 100 }, maxHalfWidth: 5000 });
+    g.resize(800, 400);
+    expect(g.snapshot()).toEqual({ centerX: 50, centerY: 20, halfWidthUnits: 100 });
+    expect(g.zoom).toBe(1);
+    g.zoomAt(2, 400, 200);
+    expect(g.zoom).toBeCloseTo(2, 9);
+    g.reset();
+    expect(g.snapshot()).toEqual({ centerX: 50, centerY: 20, halfWidthUnits: 100 });
+  });
+
+  it("allows larger ranges when configured", () => {
+    const g = new GraphView({ maxHalfWidth: 5000, centerLimit: 1e6 });
+    g.resize(800, 400);
+    g.set({ centerX: 5000, centerY: 100, halfWidthUnits: 3000 });
+    expect(g.snapshot()).toEqual({ centerX: 5000, centerY: 100, halfWidthUnits: 3000 });
+  });
+
+  it("set() clamps to the allowed range and ignores invalid values", () => {
+    const g = view();
+    g.set({ centerX: 1e9, centerY: -1e9, halfWidthUnits: 1e9 });
+    expect(g.snapshot()).toEqual({ centerX: 1000, centerY: -1000, halfWidthUnits: ZOOM_LIMITS.maxHalfWidth });
+    g.set({ centerX: Number.NaN, centerY: 0, halfWidthUnits: 5 });
+    expect(g.snapshot().halfWidthUnits).toBe(ZOOM_LIMITS.maxHalfWidth);
+  });
+
+  it("approach() moves part of the way and converges", () => {
+    const g = view();
+    const target = { centerX: 10, centerY: -4, halfWidthUnits: 40 };
+    g.approach(target, 0.5);
+    const half = g.snapshot();
+    expect(half.centerX).toBeCloseTo(5, 9);
+    expect(half.centerY).toBeCloseTo(-2, 9);
+    expect(half.halfWidthUnits).toBeCloseTo(20, 9); // geometric: sqrt(10 * 40)
+    for (let i = 0; i < 60; i++) g.approach(target, 0.3);
+    expect(g.snapshot().centerX).toBeCloseTo(10, 6);
+    expect(g.snapshot().halfWidthUnits).toBeCloseTo(40, 6);
+  });
+
+  it("approach() with fraction 0 stays put and 1 jumps", () => {
+    const g = view();
+    g.approach({ centerX: 3, centerY: 3, halfWidthUnits: 20 }, 0);
+    expect(g.snapshot()).toEqual(DEFAULT_VIEW);
+    g.approach({ centerX: 3, centerY: 3, halfWidthUnits: 20 }, 1);
+    expect(g.snapshot()).toEqual({ centerX: 3, centerY: 3, halfWidthUnits: 20 });
+  });
+});
+
 describe("PanController", () => {
   it("pans with one pointer", () => {
     const g = view();
@@ -98,6 +147,15 @@ describe("PanController", () => {
     pan.start("a", 100, 100);
     pan.move("a", 140, 100);
     expect(g.snapshot().centerX).toBeCloseTo(-1, 9); // 40 px = 1 unit at 40 px per unit
+  });
+  
+  it("reports whether anything is panning", () => {
+  const pan = new PanController(view());
+  expect(pan.active).toBe(false);
+  pan.start("a", 1, 1);
+  expect(pan.active).toBe(true);
+  pan.end("a");
+  expect(pan.active).toBe(false);
   });
 
   it("does nothing for a pointer that did not start", () => {

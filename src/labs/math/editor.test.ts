@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { QuadraticEditor, clampA, LIMITS } from "./editor";
 import { vertex, evaluate } from "./quadratic";
-import { Viewport } from "./viewport";
+import { Viewport } from "../../rendering/graph/viewport";
 import type { InteractionEvent, PointerState } from "../../interaction/manager";
 
 const view = new Viewport(800, 400, 10); // 40 px per unit, y from -5 to 5

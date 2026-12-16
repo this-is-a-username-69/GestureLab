@@ -1,6 +1,6 @@
 import type { InteractionEvent } from "../../interaction/manager";
 import { fromVertexForm, toVertexForm, vertex, type Quadratic } from "./quadratic";
-import type { Viewport } from "./viewport";
+import type { Viewport } from "../../rendering/graph/viewport";
 
 export const LIMITS = {
   a: { min: -5, max: 5, minMagnitude: 0.1 },
