@@ -6,8 +6,8 @@
 | M1 | Hand-tracking engine | Done |
 | M2 | Core interface (dashboard, workspace, settings, mouse fallback) | Done |
 | M3 | Mathematics Lab: Function Explorer | Done |
-| M4 | Physics Lab: Projectile Simulator | Planned |
-| M5 | Music Lab: Wave Synthesizer | Planned |
+| M4 | Physics Lab: Projectile Simulator | Done |
+| M5 | Music Lab: Wave Synthesizer | In Progress |
 | M6 | Learning system (theory, presets, history) | Planned |
 | M7 | Optimization and release (Windows, Linux) | Planned |
 | M8 | Expansion (Computer Science Lab, more labs) | Planned |
@@ -51,6 +51,15 @@
 - [x] Equations rendered with KaTeX
 - [x] Pan and zoom (mouse, keyboard, on-canvas buttons, hand)
 - [ ] Other function types (trigonometric, exponential): later, not in the 0.1 scope
+
+## M4 progress
+
+- [x] Projectile physics (closed-form solution), validated against reference cases and conservation laws
+- [x] Flight simulation with exact landing, trails for comparison
+- [x] Aim by dragging, sliders, launch, auto-fit view with pan and zoom
+- [x] Equations and assumptions shown; units everywhere
+- [ ] Presets (Earth, Moon, Mars, Jupiter): planned for M6
+- [ ] Air resistance and other projectile extensions: later, not in the 0.1 scope
 
 ## Known issues
 

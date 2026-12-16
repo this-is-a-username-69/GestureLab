@@ -13,6 +13,7 @@
 - App shell: hash router, dashboard, lab pages, settings page, experiment workspace with collapsible panels.
 - Experiment host with fixed-step simulation, display-scaled canvas, and keyboard, mouse and hand input.
 - Interaction Playground tool for practising gestures.
+- Projectile Simulator (aim by dragging, predicted path and flight, equations, auto-fit view); shared graph tools moved to rendering/graph.
 
 ### Changed
 - Library crate built as `rlib` only to avoid the Windows DLL export limit.
